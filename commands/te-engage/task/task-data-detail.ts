@@ -1,0 +1,55 @@
+var serviceName39 = "engage_task";
+var toolName39 = "query_task_data_detail";
+function buildArgs39(ctx) {
+  const args = {
+    projectId: ctx.num("project_id"),
+    taskId: ctx.str("task_id"),
+    detailType: ctx.str("detail_type"),
+    startTime: ctx.str("start_time"),
+    endTime: ctx.str("end_time")
+  };
+  const requestId = readOptionalString(ctx, "request_id");
+  if (requestId) args.requestId = requestId;
+  const pushLanguageCode = readOptionalString(ctx, "push_language_code");
+  if (pushLanguageCode) args.pushLanguageCode = pushLanguageCode;
+  const taskInstanceId = readOptionalString(ctx, "task_instance_id");
+  if (taskInstanceId) args.taskInstanceId = taskInstanceId;
+  const dataDimType = readOptionalString(ctx, "data_dim_type");
+  if (dataDimType) args.dataDimType = dataDimType;
+  const retentionType = readOptionalString(ctx, "retention_type");
+  if (retentionType) args.retentionType = retentionType;
+  const dataViewType = readOptionalNumber(ctx, "data_view_type");
+  if (dataViewType !== void 0) args.dataViewType = dataViewType;
+  const showTimeZone = readOptionalString(ctx, "show_time_zone");
+  if (showTimeZone) args.showTimeZone = showTimeZone;
+  return args;
+}
+var taskDataDetail = {
+  service: "engage",
+  command: "+task_data_detail",
+  description: "Query the detailed data report for one task.",
+  flags: [
+    { name: "project_id", type: "number", required: true, alias: "p", desc: "Project ID" },
+    { name: "task_id", type: "string", required: true, desc: "Task ID" },
+    { name: "detail_type", type: "string", required: true, desc: "Detail type" },
+    { name: "start_time", type: "string", required: true, desc: "Start date" },
+    { name: "end_time", type: "string", required: true, desc: "End date" },
+    { name: "request_id", type: "string", required: false, desc: "Request ID" },
+    { name: "push_language_code", type: "string", required: false, desc: "Push language code" },
+    { name: "task_instance_id", type: "string", required: false, desc: "Task instance ID" },
+    { name: "data_dim_type", type: "string", required: false, desc: "Data dimension type" },
+    { name: "retention_type", type: "string", required: false, desc: "Retention type" },
+    { name: "data_view_type", type: "number", required: false, desc: "Trigger detail view type" },
+    { name: "show_time_zone", type: "string", required: false, desc: "Timezone offset" }
+  ],
+  risk: "read",
+  validate: (ctx) => {
+    const detailType = ctx.str("detail_type");
+    requireAllowedValue(detailType, ["time", "instance", "instance_daily"], "detail_type");
+    if (detailType === "instance_daily" && !hasFlag(ctx, "task_instance_id")) {
+      throw new Error("Flag --task_instance_id is required when --detail_type is instance_daily");
+    }
+  },
+  dryRun: (ctx) => buildMcpDryRun(ctx, serviceName39, toolName39, buildArgs39(ctx)),
+  execute: async (ctx) => executeMcpCommand(ctx, serviceName39, toolName39, buildArgs39(ctx))
+};
